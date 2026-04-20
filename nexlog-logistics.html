@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexLog — Smart Logistics Solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── DESIGN TOKENS ─── */
+:root {
+  --blue: #0A3D8F;
+  --blue-mid: #1557C0;
+  --blue-light: #3B82F6;
+  --orange: #F97316;
+  --orange-light: #FB923C;
+  --bg: #F8FAFC;
+  --bg2: #EEF2F8;
+  --bg3: #E2E8F4;
+  --card: #FFFFFF;
+  --border: rgba(10,61,143,0.12);
+  --text: #0F172A;
+  --text2: #334155;
+  --text3: #64748B;
+  --glow: none;
+  --nav-bg: rgba(248,250,252,0.92);
+  --shadow: 0 4px 24px rgba(10,61,143,0.10);
+  --shadow-lg: 0 16px 48px rgba(10,61,143,0.16);
+  --radius: 16px;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --transition: 0.3s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"] {
+  --blue: #3B82F6;
+  --blue-mid: #60A5FA;
+  --blue-light: #93C5FD;
+  --orange: #FB923C;
+  --orange-light: #FCD34D;
+  --bg: #0B1120;
+  --bg2: #111827;
+  --bg3: #1E2A3A;
+  --card: #151E2E;
+  --border: rgba(59,130,246,0.18);
+  --text: #F1F5F9;
+  --text2: #CBD5E1;
+  --text3: #94A3B8;
+  --glow: 0 0 24px rgba(59,130,246,0.25);
+  --nav-bg: rgba(11,17,32,0.95);
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg: 0 16px 48px rgba(0,0,0,0.5);
+}
+
+/* ─── RESET & BASE ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-body); background: var(--bg); color: var(--text); transition: background var(--transition), color var(--transition); overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+button { cursor: pointer; border: none; font-family: inherit; }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: var(--nav-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+  padding: 0 clamp(16px, 4vw, 48px);
+  height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: background var(--transition), border-color var(--transition);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-size: 1.5rem; font-weight: 800;
+  color: var(--blue);
+  letter-spacing: -0.5px;
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: var(--blue); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 1rem; font-weight: 800;
+  box-shadow: var(--glow);
+  flex-shrink: 0;
+}
+.nav-links {
+  display: flex; align-items: center; gap: 6px;
+  list-style: none;
+}
+@media (max-width: 768px) { .nav-links { display: none; } }
+.nav-links a {
+  padding: 8px 14px; border-radius: 8px;
+  font-size: 0.875rem; font-weight: 500; color: var(--text2);
+  transition: all var(--transition);
+}
+.nav-links a:hover { background: var(--bg3); color: var(--blue); }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+
+/* Theme Toggle */
+.theme-toggle {
+  width: 52px; height: 28px;
+  background: var(--bg3); border: 2px solid var(--border);
+  border-radius: 14px; position: relative;
+  cursor: pointer; transition: all var(--transition);
+  flex-shrink: 0;
+}
+.theme-toggle::after {
+  content: '';
+  position: absolute; top: 2px; left: 2px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--blue);
+  transition: transform var(--transition), background var(--transition);
+  box-shadow: var(--glow);
+}
+[data-theme="dark"] .theme-toggle::after { transform: translateX(24px); }
+.toggle-icons { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 5px; pointer-events: none; font-size: 11px; }
+
+.btn-primary {
+  background: var(--blue); color: white;
+  padding: 10px 20px; border-radius: 10px;
+  font-size: 0.875rem; font-weight: 600;
+  transition: all var(--transition);
+  box-shadow: var(--glow);
+}
+.btn-primary:hover { background: var(--blue-mid); transform: translateY(-1px); box-shadow: var(--shadow); }
+.hamburger { display: none; flex-direction: column; gap: 5px; padding: 8px; cursor: pointer; }
+@media (max-width: 768px) { .hamburger { display: flex; } }
+.hamburger span { width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: all var(--transition); }
+
+/* Mobile Menu */
+.mobile-menu {
+  position: fixed; top: 68px; left: 0; right: 0; z-index: 999;
+  background: var(--card); border-bottom: 1px solid var(--border);
+  padding: 16px; display: flex; flex-direction: column; gap: 4px;
+  transform: translateY(-100%); opacity: 0; pointer-events: none;
+  transition: all var(--transition);
+}
+.mobile-menu.open { transform: translateY(0); opacity: 1; pointer-events: all; }
+.mobile-menu a { padding: 12px 16px; border-radius: 10px; font-weight: 500; color: var(--text2); }
+.mobile-menu a:hover { background: var(--bg3); color: var(--blue); }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh; padding: 68px 0 0;
+  display: flex; align-items: center;
+  position: relative; overflow: hidden;
+  background: var(--bg);
+}
+.hero-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(10,61,143,0.08) 0%, transparent 70%),
+              radial-gradient(ellipse 40% 40% at 20% 80%, rgba(249,115,22,0.06) 0%, transparent 60%);
+}
+[data-theme="dark"] .hero-bg {
+  background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(59,130,246,0.15) 0%, transparent 70%),
+              radial-gradient(ellipse 40% 40% at 20% 80%, rgba(251,146,60,0.08) 0%, transparent 60%);
+}
+.hero-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 48px; align-items: center;
+  max-width: 1280px; margin: 0 auto;
+  padding: clamp(40px, 8vw, 100px) clamp(16px, 4vw, 48px);
+}
+@media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--bg3); border: 1px solid var(--border);
+  padding: 6px 14px; border-radius: 999px;
+  font-size: 0.8rem; font-weight: 600; color: var(--blue);
+  margin-bottom: 20px;
+  animation: fadeInUp 0.6s ease both;
+}
+.badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+
+.hero-title {
+  font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 800; line-height: 1.1; letter-spacing: -1.5px;
+  margin-bottom: 20px;
+  animation: fadeInUp 0.6s 0.1s ease both;
+}
+.hero-title .accent { color: var(--orange); }
+.hero-title .blue { color: var(--blue); }
+.hero-subtitle {
+  font-size: 1.1rem; color: var(--text3); line-height: 1.6;
+  max-width: 480px; margin-bottom: 36px;
+  animation: fadeInUp 0.6s 0.2s ease both;
+}
+.hero-actions {
+  display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 48px;
+  animation: fadeInUp 0.6s 0.3s ease both;
+}
+.btn-hero-primary {
+  background: var(--blue); color: white;
+  padding: 14px 28px; border-radius: 12px;
+  font-size: 1rem; font-weight: 700;
+  display: flex; align-items: center; gap: 8px;
+  transition: all var(--transition);
+  box-shadow: 0 8px 24px rgba(10,61,143,0.35);
+}
+.btn-hero-primary:hover { background: var(--blue-mid); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(10,61,143,0.45); }
+[data-theme="dark"] .btn-hero-primary { box-shadow: 0 8px 24px rgba(59,130,246,0.35); }
+.btn-hero-secondary {
+  background: transparent; color: var(--text);
+  padding: 14px 28px; border-radius: 12px;
+  font-size: 1rem; font-weight: 600;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+  transition: all var(--transition);
+}
+.btn-hero-secondary:hover { border-color: var(--blue); color: var(--blue); transform: translateY(-2px); }
+.btn-orange {
+  background: var(--orange); color: white;
+  padding: 14px 28px; border-radius: 12px;
+  font-size: 1rem; font-weight: 700;
+  transition: all var(--transition);
+  box-shadow: 0 8px 24px rgba(249,115,22,0.35);
+}
+.btn-orange:hover { background: var(--orange-light); transform: translateY(-2px); }
+
+.hero-stats {
+  display: flex; gap: 32px;
+  animation: fadeInUp 0.6s 0.4s ease both;
+}
+.stat-item { }
+.stat-num { font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; color: var(--blue); }
+.stat-label { font-size: 0.8rem; color: var(--text3); font-weight: 500; }
+
+/* Hero Visual */
+.hero-visual {
+  position: relative; height: 500px;
+  animation: fadeInRight 0.8s 0.3s ease both;
+}
+@media (max-width: 900px) { .hero-visual { height: 300px; } }
+.hero-scene {
+  position: relative; width: 100%; height: 100%;
+}
+.scene-card {
+  position: absolute; background: var(--card);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  transition: background var(--transition), border-color var(--transition);
+}
+.map-card {
+  inset: 0; border-radius: 24px;
+  overflow: hidden;
+  background: var(--bg2);
+}
+.map-svg { width: 100%; height: 100%; }
+
+/* Floating Cards */
+.float-card {
+  position: absolute; background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px 18px;
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(12px);
+}
+.float-card-1 {
+  top: 10%; left: -30px;
+  animation: floatCard1 4s ease-in-out infinite;
+}
+.float-card-2 {
+  bottom: 15%; right: -20px;
+  animation: floatCard2 5s ease-in-out infinite;
+}
+.float-card-3 { top: 38%; right: 10px; animation: floatCard1 6s 1s ease-in-out infinite; }
+.float-tag { display: flex; align-items: center; gap: 8px; }
+.float-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.float-icon.blue { background: rgba(59,130,246,0.15); }
+.float-icon.orange { background: rgba(249,115,22,0.15); }
+.float-icon.green { background: rgba(16,185,129,0.15); }
+.float-text { font-size: 0.75rem; }
+.float-label { color: var(--text3); }
+.float-val { font-weight: 700; color: var(--text); font-size: 0.9rem; }
+
+@keyframes floatCard1 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+@keyframes floatCard2 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(10px)} }
+@keyframes fadeInUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeInRight { from{opacity:0;transform:translateX(32px)} to{opacity:1;transform:translateX(0)} }
+
+/* ─── TRACK BAR ─── */
+.track-bar {
+  background: var(--card); border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 32px clamp(16px, 4vw, 48px);
+}
+.track-inner { max-width: 900px; margin: 0 auto; }
+.track-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-bottom: 12px; }
+.track-form {
+  display: flex; gap: 12px; flex-wrap: wrap;
+}
+.track-input-wrap { flex: 1; min-width: 240px; position: relative; }
+.track-input-wrap svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text3); }
+.track-input {
+  width: 100%; padding: 14px 16px 14px 44px;
+  background: var(--bg2); border: 2px solid var(--border);
+  border-radius: 12px; font-size: 1rem; font-family: var(--font-body);
+  color: var(--text); outline: none;
+  transition: border-color var(--transition), background var(--transition);
+}
+.track-input:focus { border-color: var(--blue); background: var(--card); }
+.track-input::placeholder { color: var(--text3); }
+.btn-track {
+  background: var(--orange); color: white;
+  padding: 14px 28px; border-radius: 12px;
+  font-size: 1rem; font-weight: 700;
+  display: flex; align-items: center; gap: 8px;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.btn-track:hover { background: var(--orange-light); transform: translateY(-1px); }
+
+/* Tracking Result */
+.track-result {
+  margin-top: 24px; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px; display: none;
+}
+.track-result.visible { display: block; animation: fadeInUp 0.4s ease; }
+.track-result-header { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+.track-id { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; }
+.track-status { display: inline-flex; align-items: center; gap: 6px; background: rgba(16,185,129,0.12); color: #10B981; padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+.track-status.transit { background: rgba(249,115,22,0.12); color: var(--orange); }
+.track-timeline { display: flex; gap: 0; position: relative; }
+.timeline-item { flex: 1; text-align: center; position: relative; }
+.timeline-item::before {
+  content: ''; position: absolute; top: 16px; left: 50%; right: -50%;
+  height: 2px; background: var(--border); z-index: 0;
+}
+.timeline-item:last-child::before { display: none; }
+.timeline-item.done::before { background: var(--blue); }
+.timeline-dot {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg3); border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 8px; font-size: 14px; position: relative; z-index: 1;
+  transition: all var(--transition);
+}
+.timeline-item.done .timeline-dot { background: var(--blue); border-color: var(--blue); color: white; }
+.timeline-item.active .timeline-dot { background: var(--orange); border-color: var(--orange); color: white; box-shadow: 0 0 0 4px rgba(249,115,22,0.2); }
+.timeline-label { font-size: 0.72rem; color: var(--text3); font-weight: 500; }
+.timeline-item.done .timeline-label, .timeline-item.active .timeline-label { color: var(--text2); font-weight: 600; }
+
+/* ─── SECTION BASE ─── */
+section { padding: clamp(60px, 8vw, 100px) clamp(16px, 4vw, 48px); }
+.section-inner { max-width: 1280px; margin: 0 auto; }
+.section-eyebrow { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--orange); margin-bottom: 12px; }
+.section-title { font-family: var(--font-display); font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; letter-spacing: -1px; margin-bottom: 16px; }
+.section-sub { font-size: 1.05rem; color: var(--text3); max-width: 560px; line-height: 1.65; }
+.section-header { margin-bottom: 56px; }
+.section-header.center { text-align: center; }
+.section-header.center .section-sub { margin: 0 auto; }
+
+/* ─── SERVICES ─── */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+.service-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px;
+  transition: all var(--transition);
+  position: relative; overflow: hidden;
+}
+.service-card::before {
+  content: ''; position: absolute; bottom: -60px; right: -60px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: var(--blue); opacity: 0.04;
+  transition: all var(--transition);
+}
+.service-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--blue); }
+.service-card:hover::before { opacity: 0.08; transform: scale(1.5); }
+.service-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: var(--bg2); display: flex; align-items: center; justify-content: center;
+  font-size: 24px; margin-bottom: 18px;
+  border: 1px solid var(--border);
+  transition: background var(--transition);
+}
+.service-card:hover .service-icon { background: rgba(10,61,143,0.1); }
+[data-theme="dark"] .service-card:hover .service-icon { background: rgba(59,130,246,0.15); }
+.service-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+.service-desc { font-size: 0.9rem; color: var(--text3); line-height: 1.6; }
+.service-link { display: inline-flex; align-items: center; gap: 4px; color: var(--blue); font-size: 0.85rem; font-weight: 600; margin-top: 16px; transition: gap var(--transition); }
+.service-link:hover { gap: 8px; }
+
+/* ─── STATS ─── */
+.stats-section { background: var(--blue); color: white; overflow: hidden; position: relative; }
+[data-theme="dark"] .stats-section { background: var(--bg3); }
+.stats-section::before {
+  content: ''; position: absolute; top: -50%; right: -10%;
+  width: 500px; height: 500px; border-radius: 50%;
+  background: rgba(255,255,255,0.04); pointer-events: none;
+}
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; position: relative; z-index: 1; }
+.stat-card { text-align: center; padding: 8px; }
+.stat-number { font-family: var(--font-display); font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 800; line-height: 1; margin-bottom: 8px; }
+[data-theme="dark"] .stat-number { color: var(--blue); }
+.stat-desc { font-size: 0.95rem; opacity: 0.8; font-weight: 500; }
+[data-theme="dark"] .stat-desc { color: var(--text3); }
+.stat-icon { font-size: 2rem; margin-bottom: 12px; opacity: 0.7; }
+
+/* ─── BOOKING SECTION ─── */
+.booking-section { background: var(--bg2); }
+.booking-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+@media (max-width: 900px) { .booking-grid { grid-template-columns: 1fr; } }
+.booking-form-wrap {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 36px;
+  box-shadow: var(--shadow);
+}
+.form-title { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
+.form-sub { font-size: 0.9rem; color: var(--text3); margin-bottom: 28px; }
+.form-grid { display: grid; gap: 16px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-label { font-size: 0.8rem; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+.form-control {
+  padding: 12px 14px; background: var(--bg2);
+  border: 2px solid var(--border); border-radius: 10px;
+  font-size: 0.95rem; font-family: var(--font-body); color: var(--text);
+  outline: none; transition: all var(--transition);
+}
+.form-control:focus { border-color: var(--blue); background: var(--card); }
+.form-control::placeholder { color: var(--text3); }
+select.form-control { cursor: pointer; }
+.speed-options { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.speed-btn {
+  padding: 10px 8px; border: 2px solid var(--border);
+  border-radius: 10px; background: var(--bg2);
+  font-size: 0.8rem; font-weight: 600; color: var(--text3);
+  transition: all var(--transition); text-align: center;
+}
+.speed-btn.active, .speed-btn:hover { border-color: var(--blue); color: var(--blue); background: rgba(10,61,143,0.06); }
+[data-theme="dark"] .speed-btn.active, [data-theme="dark"] .speed-btn:hover { background: rgba(59,130,246,0.1); }
+.cost-estimate {
+  background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 100%);
+  color: white; border-radius: 12px; padding: 16px;
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 4px;
+}
+[data-theme="dark"] .cost-estimate { background: linear-gradient(135deg, var(--bg3) 0%, var(--blue) 100%); }
+.cost-label { font-size: 0.85rem; opacity: 0.85; }
+.cost-amount { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; }
+.btn-submit {
+  width: 100%; padding: 16px; background: var(--orange); color: white;
+  border-radius: 12px; font-size: 1rem; font-weight: 700;
+  transition: all var(--transition); margin-top: 4px;
+  box-shadow: 0 8px 24px rgba(249,115,22,0.3);
+}
+.btn-submit:hover { background: var(--orange-light); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(249,115,22,0.4); }
+
+/* Booking Info */
+.booking-info { }
+.info-title { font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 16px; }
+.info-sub { color: var(--text3); line-height: 1.7; margin-bottom: 32px; }
+.feature-list { display: flex; flex-direction: column; gap: 16px; }
+.feature-item { display: flex; align-items: start; gap: 14px; }
+.feature-bullet { width: 36px; height: 36px; border-radius: 10px; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.feature-text .ft { font-weight: 700; font-size: 0.95rem; margin-bottom: 2px; }
+.feature-text .fs { font-size: 0.85rem; color: var(--text3); }
+
+/* ─── DASHBOARD ─── */
+.dashboard-section { }
+.dashboard-preview {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 24px; overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  max-width: 1000px; margin: 0 auto;
+}
+.dash-header {
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+  padding: 16px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.dash-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; }
+.dash-user { display: flex; align-items: center; gap: 10px; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--orange)); display: flex; align-items: center; justify-content: center; color: white; font-size: 0.75rem; font-weight: 700; }
+.dash-body { display: grid; grid-template-columns: 220px 1fr; min-height: 420px; }
+@media (max-width: 700px) { .dash-body { grid-template-columns: 1fr; } }
+.dash-sidebar {
+  background: var(--bg2); border-right: 1px solid var(--border);
+  padding: 20px 16px;
+}
+.dash-nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  font-size: 0.875rem; font-weight: 500; color: var(--text3);
+  cursor: pointer; transition: all var(--transition); margin-bottom: 4px;
+}
+.dash-nav-item.active { background: var(--blue); color: white; }
+.dash-nav-item:not(.active):hover { background: var(--bg3); color: var(--text); }
+.dash-main { padding: 24px; overflow: hidden; }
+.dash-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 24px; }
+@media (max-width: 560px) { .dash-cards { grid-template-columns: 1fr 1fr; } }
+.dash-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px;
+}
+.dash-card-num { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; color: var(--blue); }
+.dash-card-label { font-size: 0.78rem; color: var(--text3); margin-top: 2px; }
+.dash-table-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 12px; }
+.dash-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.dash-table th { text-align: left; color: var(--text3); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; padding: 0 10px 10px 0; border-bottom: 1px solid var(--border); }
+.dash-table td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--border); color: var(--text2); }
+.dash-table tr:last-child td { border-bottom: none; }
+.status-pill { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+.s-delivered { background: rgba(16,185,129,0.12); color: #10B981; }
+.s-transit { background: rgba(249,115,22,0.12); color: var(--orange); }
+.s-pending { background: rgba(99,102,241,0.12); color: #6366F1; }
+
+/* ─── TESTIMONIALS ─── */
+.testimonials-section { background: var(--bg2); }
+.testimonials-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.testi-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px;
+  transition: all var(--transition);
+}
+.testi-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.testi-stars { color: #F59E0B; font-size: 1rem; margin-bottom: 14px; letter-spacing: 2px; }
+.testi-text { font-size: 0.95rem; color: var(--text3); line-height: 1.7; margin-bottom: 20px; font-style: italic; }
+.testi-author { display: flex; align-items: center; gap: 12px; }
+.testi-avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; color: white; flex-shrink: 0; }
+.testi-name { font-weight: 700; font-size: 0.95rem; }
+.testi-role { font-size: 0.8rem; color: var(--text3); }
+
+/* ─── SUPPORT / CHAT ─── */
+.support-section { }
+.support-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+@media (max-width: 900px) { .support-grid { grid-template-columns: 1fr; } }
+.chat-preview {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.chat-header {
+  background: var(--blue); color: white;
+  padding: 16px 20px; display: flex; align-items: center; gap: 12px;
+}
+[data-theme="dark"] .chat-header { background: var(--bg3); }
+.chat-bot-icon { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.chat-bot-name { font-weight: 700; font-size: 1rem; }
+.chat-bot-status { font-size: 0.78rem; opacity: 0.8; }
+.chat-online-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; display: inline-block; margin-right: 4px; }
+.chat-messages { padding: 20px; display: flex; flex-direction: column; gap: 12px; min-height: 200px; }
+.chat-msg { max-width: 80%; }
+.chat-msg.bot { align-self: flex-start; }
+.chat-msg.user { align-self: flex-end; }
+.msg-bubble {
+  padding: 10px 14px; border-radius: 14px;
+  font-size: 0.875rem; line-height: 1.5;
+}
+.bot .msg-bubble { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px 14px 14px 14px; }
+.user .msg-bubble { background: var(--blue); color: white; border-radius: 14px 4px 14px 14px; }
+.chat-input-bar {
+  border-top: 1px solid var(--border); padding: 12px 16px;
+  display: flex; gap: 10px; align-items: center;
+}
+.chat-input {
+  flex: 1; padding: 10px 14px; background: var(--bg2);
+  border: 1px solid var(--border); border-radius: 24px;
+  font-family: var(--font-body); font-size: 0.875rem; color: var(--text);
+  outline: none;
+}
+.chat-send-btn {
+  width: 38px; height: 38px; border-radius: 50%; background: var(--blue);
+  color: white; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; transition: background var(--transition);
+  flex-shrink: 0;
+}
+.chat-send-btn:hover { background: var(--blue-mid); }
+
+/* FAQ */
+.faq-list { display: flex; flex-direction: column; gap: 10px; margin-top: 32px; }
+.faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.faq-q {
+  padding: 16px 20px; font-weight: 600; font-size: 0.95rem;
+  cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  transition: background var(--transition);
+}
+.faq-q:hover { background: var(--bg2); }
+.faq-q .faq-icon { font-size: 18px; transition: transform var(--transition); color: var(--blue); }
+.faq-a { padding: 0 20px; font-size: 0.9rem; color: var(--text3); line-height: 1.7; max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; }
+.faq-item.open .faq-a { max-height: 200px; padding: 0 20px 16px; }
+.faq-item.open .faq-icon { transform: rotate(45deg); }
+
+/* ─── PAYMENT ─── */
+.payment-section { background: var(--bg2); }
+.payment-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.payment-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px; text-align: center;
+  transition: all var(--transition);
+}
+.payment-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--blue); }
+.payment-icon { font-size: 2.5rem; margin-bottom: 16px; }
+.payment-title { font-family: var(--font-display); font-weight: 700; margin-bottom: 6px; }
+.payment-desc { font-size: 0.875rem; color: var(--text3); }
+.security-badges {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 12px; margin-top: 40px;
+}
+.sec-badge {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1px solid var(--border);
+  padding: 10px 18px; border-radius: 999px;
+  font-size: 0.8rem; font-weight: 600; color: var(--text3);
+}
+.sec-badge svg { color: var(--orange); }
+
+/* ─── CTA ─── */
+.cta-section {
+  background: linear-gradient(135deg, var(--blue) 0%, #1557C0 50%, #0A2C6B 100%);
+  color: white; text-align: center;
+}
+[data-theme="dark"] .cta-section { background: linear-gradient(135deg, var(--bg3) 0%, var(--bg2) 100%); }
+.cta-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -1px; margin-bottom: 16px; }
+[data-theme="dark"] .cta-title { color: var(--text); }
+.cta-sub { font-size: 1.1rem; opacity: 0.8; max-width: 500px; margin: 0 auto 40px; line-height: 1.6; }
+[data-theme="dark"] .cta-sub { color: var(--text3); }
+.cta-actions { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+.btn-cta-white {
+  background: white; color: var(--blue);
+  padding: 16px 36px; border-radius: 12px;
+  font-size: 1rem; font-weight: 700;
+  transition: all var(--transition);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+.btn-cta-white:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+.btn-cta-outline {
+  background: transparent; color: white;
+  padding: 16px 36px; border-radius: 12px;
+  font-size: 1rem; font-weight: 700;
+  border: 2px solid rgba(255,255,255,0.35);
+  transition: all var(--transition);
+}
+.btn-cta-outline:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+[data-theme="dark"] .btn-cta-outline { color: var(--text); border-color: var(--border); }
+[data-theme="dark"] .btn-cta-outline:hover { background: var(--bg3); }
+
+/* ─── FOOTER ─── */
+footer {
+  background: #06122B; color: #94A3B8;
+  padding: clamp(48px, 6vw, 80px) clamp(16px, 4vw, 48px) 32px;
+}
+[data-theme="dark"] footer { background: var(--bg); border-top: 1px solid var(--border); }
+.footer-inner { max-width: 1280px; margin: 0 auto; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+@media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
+@media (max-width: 560px) { .footer-grid { grid-template-columns: 1fr; } }
+.footer-brand .nav-logo { color: white; margin-bottom: 14px; }
+.footer-desc { font-size: 0.875rem; line-height: 1.7; max-width: 280px; }
+.footer-col-title { font-family: var(--font-display); font-size: 0.9rem; font-weight: 700; color: white; margin-bottom: 16px; }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-links a { font-size: 0.875rem; transition: color var(--transition); }
+.footer-links a:hover { color: white; }
+.footer-bottom { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: gap; gap: 16px; }
+[data-theme="dark"] .footer-bottom { border-top-color: var(--border); }
+.footer-copy { font-size: 0.82rem; }
+.footer-socials { display: flex; gap: 12px; }
+.social-btn {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center;
+  font-size: 14px; transition: background var(--transition); color: #94A3B8;
+}
+.social-btn:hover { background: var(--blue); color: white; }
+
+/* ─── TRUCK ANIMATION ─── */
+.truck-anim { display: flex; flex-direction: column; gap: 24px; }
+.truck-route {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px; position: relative; overflow: hidden;
+}
+.route-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); margin-bottom: 14px; }
+.route-track {
+  height: 4px; background: var(--bg3); border-radius: 2px; position: relative; margin-bottom: 10px;
+}
+.route-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--orange)); border-radius: 2px; width: 65%; transition: width 1s ease; }
+.truck-icon {
+  position: absolute; top: -12px; font-size: 20px;
+  transform: translateX(-50%);
+  animation: truckMove 4s ease-in-out infinite;
+}
+@keyframes truckMove { 0%{left:5%} 100%{left:95%} }
+.route-cities { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text3); }
+.route-city { font-weight: 600; color: var(--text2); }
+
+/* Notification toast */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px 20px;
+  box-shadow: var(--shadow-lg); z-index: 9999;
+  display: flex; align-items: center; gap: 12px;
+  transform: translateX(120%); transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+  max-width: 320px;
+}
+.toast.show { transform: translateX(0); }
+.toast-icon { font-size: 24px; flex-shrink: 0; }
+.toast-title { font-weight: 700; font-size: 0.9rem; }
+.toast-msg { font-size: 0.8rem; color: var(--text3); }
+
+/* Scroll animations */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 560px) {
+  .hero-stats { flex-wrap: wrap; gap: 20px; }
+  .track-form { flex-direction: column; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="logo-icon">YD</div>
+    PrimeLogistics
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#tracking">Tracking</a></li>
+    <li><a href="#booking">Book Delivery</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#support">Support</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+      <div class="toggle-icons"><span>☀️</span><span>🌙</span></div>
+    </div>
+    <button class="btn-primary" onclick="showToast('🚀 Sign Up', 'Create your free account today!')">Sign In</button>
+    <div class="hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#services">Services</a>
+  <a href="#tracking">Tracking</a>
+  <a href="#booking">Book Delivery</a>
+  <a href="#dashboard">Dashboard</a>
+  <a href="#support">Support</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Fast & Reliable Logistics Platform
+      </div>
+      <h1 class="hero-title">
+        Smart Logistics<br>
+        for <span class="accent">Fast</span> &<br>
+        <span class="blue">Reliable</span> Delivery
+      </h1>
+      <p class="hero-subtitle">End-to-end freight management, real-time tracking, and automated routing for businesses of every size. Your cargo, on time, every time.
+      </p>
+      <div class="hero-actions">
+        <button class="btn-hero-primary" onclick="scrollTo('#tracking')">
+          📦 Track Shipment
+        </button>
+        <button class="btn-orange" onclick="scrollTo('#booking')">
+          Book Delivery
+        </button>
+        <button class="btn-hero-secondary" onclick="scrollTo('#services')">
+          Our Services →
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num" data-target="50">0</div>
+          <div class="stat-label">Countries served</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-target="2" data-suffix="M+">0</div>
+          <div class="stat-label">Packages delivered</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-target="99" data-suffix="%">0</div>
+          <div class="stat-label">On-time rate</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-scene">
+        <div class="map-card scene-card">
+          <svg class="map-svg" viewBox="0 0 500 400" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="mapGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="var(--blue)" stop-opacity="0.06"/>
+                <stop offset="100%" stop-color="var(--bg2)" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="500" height="400" fill="var(--bg2)"/>
+            <rect width="500" height="400" fill="url(#mapGrad)"/>
+            <!-- Grid lines -->
+            <g stroke="var(--border)" stroke-width="0.5" opacity="0.7">
+              <line x1="0" y1="80" x2="500" y2="80"/>
+              <line x1="0" y1="160" x2="500" y2="160"/>
+              <line x1="0" y1="240" x2="500" y2="240"/>
+              <line x1="0" y1="320" x2="500" y2="320"/>
+              <line x1="100" y1="0" x2="100" y2="400"/>
+              <line x1="200" y1="0" x2="200" y2="400"/>
+              <line x1="300" y1="0" x2="300" y2="400"/>
+              <line x1="400" y1="0" x2="400" y2="400"/>
+            </g>
+            <!-- Routes -->
+            <path d="M80,200 Q200,100 420,180" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="6,4" opacity="0.6">
+              <animate attributeName="stroke-dashoffset" values="0;-20" dur="1.5s" repeatCount="indefinite"/>
+            </path>
+            <path d="M120,300 Q250,220 400,260" fill="none" stroke="var(--orange)" stroke-width="2" stroke-dasharray="6,4" opacity="0.5">
+              <animate attributeName="stroke-dashoffset" values="0;-20" dur="2s" repeatCount="indefinite"/>
+            </path>
+            <path d="M60,150 Q180,300 380,120" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="4,6" opacity="0.3">
+              <animate attributeName="stroke-dashoffset" values="0;-20" dur="2.5s" repeatCount="indefinite"/>
+            </path>
+            <!-- City dots -->
+            <circle cx="80" cy="200" r="6" fill="var(--orange)" opacity="0.9"/>
+            <circle cx="80" cy="200" r="10" fill="var(--orange)" opacity="0.25">
+              <animate attributeName="r" values="6;14;6" dur="2s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.25;0;0.25" dur="2s" repeatCount="indefinite"/>
+            </circle>
+            <circle cx="420" cy="180" r="6" fill="var(--blue)" opacity="0.9"/>
+            <circle cx="420" cy="180" r="10" fill="var(--blue)" opacity="0.25">
+              <animate attributeName="r" values="6;14;6" dur="2.5s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.25;0;0.25" dur="2.5s" repeatCount="indefinite"/>
+            </circle>
+            <circle cx="120" cy="300" r="5" fill="var(--orange)" opacity="0.7"/>
+            <circle cx="400" cy="260" r="5" fill="var(--blue)" opacity="0.7"/>
+            <circle cx="60" cy="150" r="4" fill="var(--blue)" opacity="0.5"/>
+            <circle cx="380" cy="120" r="4" fill="var(--orange)" opacity="0.5"/>
+            <circle cx="250" cy="160" r="5" fill="var(--blue)" opacity="0.6"/>
+            <!-- Moving truck -->
+            <text font-size="18" fill="var(--text)">
+              <animateMotion dur="6s" repeatCount="indefinite" path="M80,200 Q200,100 420,180"/>
+              🚚
+            </text>
+            <text font-size="14" fill="var(--text)">
+              <animateMotion dur="8s" repeatCount="indefinite" path="M60,150 Q180,300 380,120"/>
+              ✈️
+            </text>
+            <!-- Labels -->
+            <text x="65" y="225" font-size="9" fill="var(--text3)" font-family="sans-serif">New York</text>
+            <text x="405" y="175" font-size="9" fill="var(--text3)" font-family="sans-serif">London</text>
+            <text x="100" y="318" font-size="9" fill="var(--text3)" font-family="sans-serif">Miami</text>
+          </svg>
+        </div>
+        <div class="float-card float-card-1">
+          <div class="float-tag">
+            <div class="float-icon blue">📦</div>
+            <div class="float-text">
+              <div class="float-label">Active Shipments</div>
+              <div class="float-val">12,847</div>
+            </div>
+          </div>
+        </div>
+        <div class="float-card float-card-2">
+          <div class="float-tag">
+            <div class="float-icon green">✅</div>
+            <div class="float-text">
+              <div class="float-label">Delivered Today</div>
+              <div class="float-val">3,291</div>
+            </div>
+          </div>
+        </div>
+        <div class="float-card float-card-3">
+          <div class="float-tag">
+            <div class="float-icon orange">⚡</div>
+            <div class="float-text">
+              <div class="float-label">Avg Delivery</div>
+              <div class="float-val">1.8 days</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRACKING BAR -->
+<div class="track-bar" id="tracking">
+  <div class="track-inner">
+    <div class="track-label">📍 Real-Time Shipment Tracking</div>
+    <div class="track-form">
+      <div class="track-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <input type="text" class="track-input" id="trackInput" placeholder="Enter tracking number (e.g. YD-20240315-7821)" />
+      </div>
+      <button class="btn-track" onclick="trackShipment()">
+        🔍 Track Now
+      </button>
+    </div>
+    <div class="track-result" id="trackResult">
+      <div class="track-result-header">
+        <div>
+          <div style="font-size:0.78rem;color:var(--text3);margin-bottom:4px">Tracking ID</div>
+          <div class="track-id" id="trackId">YD-20240315-7821</div>
+          <div style="font-size:0.82rem;color:var(--text3);margin-top:4px">New York → London · ETA: <strong>Tomorrow, 2 PM</strong></div>
+        </div>
+        <div class="track-status transit">🚛 In Transit</div>
+      </div>
+      <div class="track-timeline">
+        <div class="timeline-item done">
+          <div class="timeline-dot">✓</div>
+          <div class="timeline-label">Order<br>Received</div>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-dot">✓</div>
+          <div class="timeline-label">Picked<br>Up</div>
+        </div>
+        <div class="timeline-item active">
+          <div class="timeline-dot">🚛</div>
+          <div class="timeline-label">In<br>Transit</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot">📦</div>
+          <div class="timeline-label">Out for<br>Delivery</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot">🏠</div>
+          <div class="timeline-label">Delivered</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-eyebrow">What We Offer</div>
+      <h2 class="section-title">Comprehensive Logistics Services</h2>
+      <p class="section-sub">From last-mile delivery to international freight, Delivering Trust Moving the Future.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-icon">⚡</div>
+        <div class="service-title">Express Delivery</div>
+        <div class="service-desc">Same-day and next-day delivery for urgent shipments within the city and metro areas. Guaranteed time slots.</div>
+        <a href="#" class="service-link">Learn more →</a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🏙️</div>
+        <div class="service-title">Local Delivery</div>
+        <div class="service-desc">Reliable and affordable delivery services for local businesses and e-commerce merchants. Bulk discounts available.</div>
+        <a href="#" class="service-link">Learn more →</a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🌍</div>
+        <div class="service-title">International Shipping</div>
+        <div class="service-desc">Door-to-door international shipping to 50+ countries with customs clearance and full tracking visibility.</div>
+        <a href="#" class="service-link">Learn more →</a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🚛</div>
+        <div class="service-title">Freight Transport</div>
+        <div class="service-desc">Full truckload (FTL) and less-than-truckload (LTL) freight services for industrial and commercial cargo.</div>
+        <a href="#" class="service-link">Learn more →</a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🏭</div>
+        <div class="service-title">Warehouse Storage</div>
+        <div class="service-desc">Secure, climate-controlled warehousing with inventory management, pick-and-pack, and fulfillment services.</div>
+        <a href="#" class="service-link">Learn more →</a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">✈️</div>
+        <div class="service-title">Air Cargo</div>
+        <div class="service-desc">Priority air freight for time-critical shipments worldwide. Charter and consolidated air cargo solutions.</div>
+        <a href="#" class="service-link">Learn more →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+  <div class="section-inner">
+    <div class="stats-grid">
+      <div class="stat-card reveal">
+        <div class="stat-icon">🌐</div>
+        <div class="stat-number">50+</div>
+        <div class="stat-desc">Countries & Territories</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-icon">📦</div>
+        <div class="stat-number">2M+</div>
+        <div class="stat-desc">Packages Delivered</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-icon">😊</div>
+        <div class="stat-number">98.7%</div>
+        <div class="stat-desc">Customer Satisfaction</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-icon">⏱️</div>
+        <div class="stat-number">99.2%</div>
+        <div class="stat-desc">On-Time Delivery Rate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE ROUTES (Truck Animation) -->
+<section>
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-eyebrow">Live Operations</div>
+      <h2 class="section-title">Routes Running Right Now</h2>
+      <p class="section-sub">Watch our fleet in real time. Thousands of packages moving across the globe every hour.</p>
+    </div>
+    <div class="truck-anim">
+      <div class="truck-route reveal">
+        <div class="route-label">🚛 Express Route — Lagos → Abuja</div>
+        <div class="route-track">
+          <div class="route-fill" style="width:68%"></div>
+          <div class="truck-icon" style="left:68%">🚚</div>
+        </div>
+        <div class="route-cities">
+          <span class="route-city">Lagos, LG</span>
+          <span style="color:var(--orange);font-weight:700;font-size:0.78rem">68% — On Track ✓</span>
+          <span class="route-city">Abuja, ABJ</span>
+        </div>
+      </div>
+      <div class="truck-route reveal">
+        <div class="route-label">✈️ Air Freight — Los Angeles → London Heathrow</div>
+        <div class="route-track">
+          <div class="route-fill" style="width:42%; background: linear-gradient(90deg, var(--orange), #FCD34D)"></div>
+          <div class="truck-icon" style="left:42%">✈️</div>
+        </div>
+        <div class="route-cities">
+          <span class="route-city">Los Angeles, CA</span>
+          <span style="color:var(--blue);font-weight:700;font-size:0.78rem">42% — In Flight ✓</span>
+          <span class="route-city">London, UK</span>
+        </div>
+      </div>
+      <div class="truck-route reveal">
+        <div class="route-label">🚢 Ocean Freight — Shanghai → Rotterdam</div>
+        <div class="route-track">
+          <div class="route-fill" style="width:85%; background: linear-gradient(90deg, #10B981, #3B82F6)"></div>
+          <div class="truck-icon" style="left:85%">🚢</div>
+        </div>
+        <div class="route-cities">
+          <span class="route-city">Shanghai, CN</span>
+          <span style="color:#10B981;font-weight:700;font-size:0.78rem">85% — Arriving Soon</span>
+          <span class="route-city">Rotterdam, NL</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section class="booking-section" id="booking">
+  <div class="section-inner">
+    <div class="booking-grid">
+      <div class="booking-form-wrap reveal">
+        <div class="form-title">Book a Delivery</div>
+        <div class="form-sub">Fill in the details below and get an instant quote.</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Pickup Location</label>
+            <input type="text" class="form-control" placeholder="Enter city or address" oninput="calcCost()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Delivery Destination</label>
+            <input type="text" class="form-control" placeholder="Enter city or address" oninput="calcCost()">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Weight (kg)</label>
+              <input type="number" class="form-control" placeholder="0.5" min="0.1" oninput="calcCost()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Size</label>
+              <select class="form-control" onchange="calcCost()">
+                <option>Small (< 30cm)</option>
+                <option>Medium (30–60cm)</option>
+                <option>Large (> 60cm)</option>
+                <option>Pallet</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Delivery Speed</label>
+            <div class="speed-options">
+              <button class="speed-btn active" onclick="selectSpeed(this,'standard')">Standard<br><small>3-5 days</small></button>
+              <button class="speed-btn" onclick="selectSpeed(this,'express')">Express<br><small>1-2 days</small></button>
+              <button class="speed-btn" onclick="selectSpeed(this,'sameday')">Same Day<br><small>Today</small></button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Pickup Date</label>
+              <input type="date" class="form-control" oninput="calcCost()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pickup Time</label>
+              <select class="form-control">
+                <option>Morning (8am-12pm)</option>
+                <option>Afternoon (12pm-5pm)</option>
+                <option>Evening (5pm-8pm)</option>
+              </select>
+            </div>
+          </div>
+          <div class="cost-estimate">
+            <div>
+              <div class="cost-label">Estimated Cost</div>
+              <div style="font-size:0.75rem;opacity:0.7;margin-top:2px">Taxes & duties may apply</div>
+            </div>
+            <div class="cost-amount" id="costDisplay">$39.99</div>
+          </div>
+          <button class="btn-submit" onclick="showToast('✅ Booking Confirmed!', 'Your shipment YD-' + Math.floor(Math.random()*90000+10000) + ' has been booked.')">
+            Confirm Booking
+          </button>
+        </div>
+      </div>
+      <div class="booking-info reveal">
+        <div class="section-eyebrow">Why Choose YD-PrimeLogistics?</div>
+        <div class="info-title">Fast, Reliable & Always On Time</div>
+        <div class="info-sub">We've built the most advanced logistics network in the industry, backed by AI routing and a dedicated support team available 24/7.</div>
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-bullet">📍</div>
+            <div class="feature-text">
+              <div class="ft">Real-Time GPS Tracking</div>
+              <div class="fs">Know exactly where your package is at every step of the journey.</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-bullet">🤖</div>
+            <div class="feature-text">
+              <div class="ft">AI Route Optimization</div>
+              <div class="fs">Our algorithms find the fastest and most cost-effective delivery routes.</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-bullet">🔒</div>
+            <div class="feature-text">
+              <div class="ft">Secure & Insured Shipping</div>
+              <div class="fs">All shipments are fully insured up to $10,000 at no extra cost.</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-bullet">🌱</div>
+            <div class="feature-text">
+              <div class="ft">Carbon-Neutral Options</div>
+              <div class="fs">Choose green shipping with our carbon offset delivery program.</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-bullet">💬</div>
+            <div class="feature-text">
+              <div class="ft">24/7 Human Support</div>
+              <div class="fs">Real people ready to help anytime — phone, chat, or email.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD PREVIEW -->
+<section id="dashboard">
+  <div class="section-inner">
+    <div class="section-header center reveal">
+      <div class="section-eyebrow">Customer Dashboard</div>
+      <h2 class="section-title">Everything You Need, In One Place</h2>
+      <p class="section-sub">Manage your shipments, track deliveries, download invoices, and configure your preferences from a unified dashboard.</p>
+    </div>
+    <div class="dashboard-preview reveal">
+      <div class="dash-header">
+        <div class="dash-title">YD-PrimeLogistics Dashboard</div>
+        <div class="dash-user">
+          <span style="font-size:0.875rem;color:var(--text3)">Akpan Osadebe</span>
+          <div class="avatar">AO</div>
+        </div>
+      </div>
+      <div class="dash-body">
+        <div class="dash-sidebar">
+          <div class="dash-nav-item active">📦 Shipments</div>
+          <div class="dash-nav-item">📋 History</div>
+          <div class="dash-nav-item">📍 Addresses</div>
+          <div class="dash-nav-item">🧾 Invoices</div>
+          <div class="dash-nav-item">⚙️ Settings</div>
+          <div class="dash-nav-item">💬 Support</div>
+        </div>
+        <div class="dash-main">
+          <div class="dash-cards">
+            <div class="dash-card">
+              <div class="dash-card-num">7</div>
+              <div class="dash-card-label">Active Shipments</div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-card-num">124</div>
+              <div class="dash-card-label">Total Delivered</div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-card-num">$2.4k</div>
+              <div class="dash-card-label">This Month</div>
+            </div>
+          </div>
+          <div class="dash-table-title">Recent Shipments</div>
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th>Tracking ID</th>
+                <th>Destination</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>YD-20240315-7821</td>
+                <td>LAGOS, NG</td>
+                <td>Mar 15</td>
+                <td><span class="status-pill s-transit">In Transit</span></td>
+              </tr>
+              <tr>
+                <td>YD-20240312-4523</td>
+                <td>Paris, FR</td>
+                <td>Mar 12</td>
+                <td><span class="status-pill s-delivered">Delivered</span></td>
+              </tr>
+              <tr>
+                <td>YD-20240310-9901</td>
+                <td>Tokyo, JP</td>
+                <td>Mar 10</td>
+                <td><span class="status-pill s-delivered">Delivered</span></td>
+              </tr>
+              <tr>
+                <td>YD-20240308-3312</td>
+                <td>Dubai, UAE</td>
+                <td>Mar 8</td>
+                <td><span class="status-pill s-pending">Processing</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section">
+  <div class="section-inner">
+    <div class="section-header center reveal">
+      <div class="section-eyebrow">Customer Stories</div>
+      <h2 class="section-title">Trusted by Thousands</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">"YD-PrimeLogistics transformed our supply chain. Real-time tracking and the 99% on-time delivery rate made switching an easy decision. Our customers are happier than ever."</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#3B82F6,#8B5CF6)">MO</div>
+          <div>
+            <div class="testi-name">Mercy Ogbonna</div>
+            <div class="testi-role">VP Operations, RetailCo</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">"International shipping used to be a headache — customs delays, lost packages. YD-PrimeLogistics handles everything seamlessly. I can't imagine using anyone else."</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#F97316,#EF4444)">JK</div>
+          <div>
+            <div class="testi-name">James Kim</div>
+            <div class="testi-role">CEO, GlobalTech Exports</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">"The dashboard is incredibly intuitive. I manage 200+ shipments a month and the analytics have helped us cut logistics costs by 22%. Outstanding platform."</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#10B981,#3B82F6)">AP</div>
+          <div>
+            <div class="testi-name">Amara Patel</div>
+            <div class="testi-role">Logistics Director, MegaMart</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUPPORT / CHAT -->
+<section class="support-section" id="support">
+  <div class="section-inner">
+    <div class="support-grid">
+      <div class="reveal">
+        <div class="section-eyebrow">24/7 Support</div>
+        <div class="info-title" style="font-family:var(--font-display);font-size:clamp(1.8rem,3vw,2.4rem);font-weight:800;letter-spacing:-0.5px;margin-bottom:16px">We're Here<br>Whenever You Need Us</div>
+        <p style="color:var(--text3);line-height:1.7;margin-bottom:32px">Our AI assistant handles common questions instantly. For complex issues, our human support team is available 24/7 via live chat, phone, and email.</p>
+        <div class="faq-list">
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">
+              How do I track my package? <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-a">Enter your tracking number in the search bar at the top of the page. You'll see a full timeline with real-time location updates, estimated delivery time, and push notifications.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">
+              What if my package is delayed? <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-a">We proactively notify you of any delays via SMS and email. You can also contact our support team anytime for a full status update and we'll do our best to expedite your delivery.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">
+              Can I change my delivery address? <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-a">Yes, you can update your delivery address from your dashboard or by contacting support, as long as the package hasn't been dispatched for final delivery.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">
+              Do you offer package insurance? <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-a">All shipments are automatically insured up to $10,000. Extended insurance coverage is available for high-value items. See our insurance page for details.</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="chat-preview">
+          <div class="chat-header">
+            <div class="chat-bot-icon">🤖</div>
+            <div>
+              <div class="chat-bot-name">YD-PrimeLogistics Assistant</div>
+              <div class="chat-bot-status"><span class="chat-online-dot"></span>Online · Average response &lt; 5s</div>
+            </div>
+          </div>
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-msg bot">
+              <div class="msg-bubble">👋 Hello! I'm YD-Prime Bot. How can I help you today?</div>
+            </div>
+            <div class="chat-msg bot">
+              <div class="msg-bubble">You can ask me about tracking, delivery times, pricing, or anything else logistics-related!</div>
+            </div>
+          </div>
+          <div class="chat-input-bar">
+            <input class="chat-input" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="chat-send-btn" onclick="sendChat()">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAYMENT -->
+<section class="payment-section" id="payment">
+  <div class="section-inner">
+    <div class="section-header center reveal">
+      <div class="section-eyebrow">Secure Payments</div>
+      <h2 class="section-title">Flexible Payment Options</h2>
+      <p class="section-sub">Pay the way you want with industry-leading security and instant transaction confirmations.</p>
+    </div>
+    <div class="payment-grid">
+      <div class="payment-card reveal">
+        <div class="payment-icon">💳</div>
+        <div class="payment-title">Card Payments</div>
+        <div class="payment-desc">Visa, Mastercard, Amex & Discover. Saved card management in your dashboard.</div>
+      </div>
+      <div class="payment-card reveal">
+        <div class="payment-icon">🏦</div>
+        <div class="payment-title">Bank Transfer</div>
+        <div class="payment-desc">Direct ACH and wire transfers for enterprise accounts and bulk shipments.</div>
+      </div>
+      <div class="payment-card reveal">
+        <div class="payment-icon">📱</div>
+        <div class="payment-title">Mobile Pay</div>
+        <div class="payment-desc">Apple Pay, Google Pay, and PayPal for frictionless checkout on any device.</div>
+      </div>
+      <div class="payment-card reveal">
+        <div class="payment-icon">🔄</div>
+        <div class="payment-title">Auto-Billing</div>
+        <div class="payment-desc">Set up recurring billing for regular shipments. Monthly invoices with full reporting.</div>
+      </div>
+    </div>
+    <div class="security-badges">
+      <div class="sec-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        SSL Encrypted
+      </div>
+      <div class="sec-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        PCI DSS Compliant
+      </div>
+      <div class="sec-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Instant Confirmation
+      </div>
+      <div class="sec-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        2FA Protection
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-inner" style="text-align:center">
+    <div class="cta-title reveal">Ready to Ship Smarter?</div>
+    <p class="cta-sub reveal">Join over 50,000 businesses already using YD-PrimeLogistics. Start for free — no credit card required.</p>
+    <div class="cta-actions reveal">
+      <button class="btn-cta-white" onclick="showToast('🚀 Welcome!', 'Creating your free NexLog account...')">Get Started Free</button>
+      <button class="btn-cta-outline" onclick="scrollTo('#booking')">Book a Delivery →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">
+          <div class="logo-icon">YD</div>
+          PrimeLogistics
+        </div>
+        <p class="footer-desc">Smart logistics solutions for fast and reliable delivery. Connecting businesses worldwide since 2018.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Services</div>
+        <ul class="footer-links">
+          <li><a href="#">Express Delivery</a></li>
+          <li><a href="#">International Shipping</a></li>
+          <li><a href="#">Freight Transport</a></li>
+          <li><a href="#">Warehouse Storage</a></li>
+          <li><a href="#">Air Cargo</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Partners</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Support</div>
+        <ul class="footer-links">
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Track Shipment</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">API Docs</a></li>
+          <li><a href="#">Status Page</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 YD-Prime Logistics Inc. · Privacy Policy · Terms of Service</div>
+      <div class="footer-socials">
+        <a href="https://x.com/YungDav80518602" class="social-btn">𝕏</a>
+        <a href="#" class="social-btn">in</a>
+        <a href="https://wa.me/2348084186682" class="social-btn">WA</a>
+        <a href="#" class="social-btn">FB</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toastIcon">✅</div>
+  <div>
+    <div class="toast-title" id="toastTitle">Success</div>
+    <div class="toast-msg" id="toastMsg">Action completed.</div>
+  </div>
+</div>
+
+<script>
+// ─── THEME TOGGLE ───
+const html = document.documentElement;
+const themeToggle = document.getElementById('themeToggle');
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+function applyTheme(dark) {
+  html.setAttribute('data-theme', dark ? 'dark' : 'light');
+  localStorage.setItem('nexlog-theme', dark ? 'dark' : 'light');
+}
+
+const saved = localStorage.getItem('nexlog-theme');
+if (saved) { applyTheme(saved === 'dark'); }
+else { applyTheme(prefersDark.matches); }
+
+themeToggle.addEventListener('click', () => {
+  applyTheme(html.getAttribute('data-theme') !== 'dark');
+});
+
+// ─── HAMBURGER ───
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => {
+  mobileMenu.classList.toggle('open');
+});
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+// ─── SCROLL TO ───
+function scrollTo(sel) {
+  document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ─── TRACKING ───
+function trackShipment() {
+  const val = document.getElementById('trackInput').value.trim();
+  const result = document.getElementById('trackResult');
+  const idEl = document.getElementById('trackId');
+  if (!val) {
+    showToast('⚠️ Enter Tracking ID', 'Please enter a valid tracking number.');
+    return;
+  }
+  idEl.textContent = val || 'YD-20240315-7821';
+  result.classList.add('visible');
+  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  showToast('📦 Shipment Found!', 'Tracking info loaded for ' + val);
+}
+
+// ─── BOOKING COST CALC ───
+let currentSpeed = 'standard';
+const costs = { standard: [12.99, 24.99, 44.99], express: [19.99, 39.99, 69.99], sameday: [29.99, 59.99, 99.99] };
+
+function calcCost() {
+  const sizeEl = document.querySelectorAll('.booking-form-wrap .form-control')[3];
+  const idx = sizeEl ? sizeEl.selectedIndex : 0;
+  const base = costs[currentSpeed][Math.min(idx, 2)];
+  const weightEl = document.querySelectorAll('.booking-form-wrap .form-control')[2];
+  const w = parseFloat(weightEl?.value) || 1;
+  const total = (base + (w > 5 ? (w - 5) * 2.5 : 0)).toFixed(2);
+  document.getElementById('costDisplay').textContent = '$' + total;
+}
+
+function selectSpeed(btn, speed) {
+  document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentSpeed = speed;
+  calcCost();
+}
+
+// ─── CHAT ───
+const chatBotReplies = [
+  "I can help with that! Your shipment is currently in transit and on schedule. 📦",
+  "The estimated delivery time depends on the destination. For domestic shipments, it's typically 1-3 days.",
+  "You can update your delivery preferences directly from your dashboard. Would you like me to guide you?",
+  "Great question! All PrimeLogistics shipments include basic insurance up to $10,000 at no extra cost.",
+  "I'm connecting you with our support team now. A human agent will join this chat shortly. 👤",
+  "For international shipments, customs clearance usually takes 1-2 additional business days.",
+  "You can download your invoice from the Invoices section in your dashboard. 🧾"
+];
+let replyIdx = 0;
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const messages = document.getElementById('chatMessages');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  // User message
+  const userDiv = document.createElement('div');
+  userDiv.className = 'chat-msg user';
+  userDiv.innerHTML = `<div class="msg-bubble">${msg}</div>`;
+  messages.appendChild(userDiv);
+  input.value = '';
+  messages.scrollTop = messages.scrollHeight;
+
+  // Bot reply
+  setTimeout(() => {
+    const botDiv = document.createElement('div');
+    botDiv.className = 'chat-msg bot';
+    botDiv.innerHTML = `<div class="msg-bubble">${chatBotReplies[replyIdx % chatBotReplies.length]}</div>`;
+    messages.appendChild(botDiv);
+    messages.scrollTop = messages.scrollHeight;
+    replyIdx++;
+  }, 700);
+}
+
+// ─── FAQ ───
+function toggleFaq(qEl) {
+  const item = qEl.parentElement;
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+// ─── TOAST ───
+let toastTimer;
+function showToast(title, msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastMsg').textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ─── SCROLL REVEAL ───
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), (i % 4) * 80);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ─── COUNTER ANIMATION ───
+function animateCounter(el, target, suffix = '') {
+  const duration = 1800;
+  const step = target / (duration / 16);
+  let current = 0;
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = Math.floor(current) + suffix;
+    if (current >= target) clearInterval(timer);
+  }, 16);
+}
+
+const statsObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const el = e.target;
+      const target = parseInt(el.dataset.target);
+      const suffix = el.dataset.suffix || '';
+      animateCounter(el, target, suffix);
+      statsObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-target]').forEach(el => statsObserver.observe(el));
+
+// ─── TRUCK ROUTE ANIMATION ───
+document.querySelectorAll('.truck-route').forEach(route => {
+  const fill = route.querySelector('.route-fill');
+  const truck = route.querySelector('.truck-icon');
+  const targetW = parseFloat(fill.style.width);
+  if (!fill || !truck) return;
+  fill.style.width = '0%';
+  truck.style.left = '0%';
+  setTimeout(() => {
+    fill.style.transition = 'width 2s ease';
+    fill.style.width = targetW + '%';
+    truck.style.transition = 'left 2s ease';
+    truck.style.left = targetW + '%';
+  }, 600);
+});
+</script>
+</body>
+</html>
